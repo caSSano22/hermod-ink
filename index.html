@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1"/>
+  <title>Hermod — Verifiable Financial Agent Console for Onchain Finance</title>
+  <meta name="description" content="Hermod — Production-oriented operating console for AI financial agents managing real onchain assets on Robinhood Chain. Analyze wallets, detect risks, prepare transactions, and maintain audit trails."/>
+  <meta name="robots" content="index, follow"/>
+  <meta property="og:title" content="Hermod — Financial Agent Console"/>
+  <meta property="og:description" content="Production-oriented operating console for AI financial agents managing real onchain assets on Robinhood Chain."/>
+  <meta property="og:type" content="website"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="Hermod — Financial Agent Console"/>
+  <meta name="twitter:description" content="Production-oriented operating console for AI financial agents managing real onchain assets."/>
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Syne:wght@700;800;900&display=swap" rel="stylesheet"/>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-dark: #080808;
+      --bg-card: hsl(0 0% 5%);
+      --bg-card-hover: hsl(0 0% 8%);
+      --bg-card-border: hsl(0 0% 10%);
+      --green-primary: hsl(112 100% 54%);
+      --green-bright: #39ff14;
+      --green-glow: rgba(57, 255, 20, 0.25);
+      --cyan-accent: hsl(190 100% 54%);
+      --gold-accent: hsl(43 100% 54%);
+      --red-accent: hsl(0 100% 63%);
+      --text-white: #ffffff;
+      --text-muted: hsl(0 0% 60%);
+      --text-subtle: hsl(0 0% 38%);
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-display: 'Syne', sans-serif;
+    }
+
+    html, body {
+      background-color: var(--bg-dark);
+      color: #fff;
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Matrix Canvas Background */
+    #matrixCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Grid Overlay */
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(57,255,20,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(57,255,20,0.015) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Navbar */
+    header.navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      height: 56px;
+      border-bottom: 1px solid var(--bg-card-border);
+      background: rgba(8, 8, 8, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #fff;
+    }
+    .brand-logo img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+    }
+    .brand-logo .brand-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #fff;
+      font-family: var(--font-sans);
+    }
+
+    .nav-badge-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge-tag {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 2px 7px;
+      border-radius: 2px;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+    }
+    .badge-rh {
+      background: rgba(57, 255, 20, 0.1);
+      border: 1px solid rgba(57, 255, 20, 0.3);
+      color: var(--green-bright);
+    }
+    .badge-sup {
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      color: var(--cyan-accent);
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+    }
+    .nav-tabs button {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 2px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all 150ms;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-tabs button:hover, .nav-tabs button.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .nav-tabs button.active {
+      border-bottom: 2px solid var(--green-bright);
+      color: var(--green-bright);
+    }
+
+    .btn-wallet {
+      background: rgba(57, 255, 20, 0.1);
+      border: 1px solid rgba(57, 255, 20, 0.35);
+      color: var(--green-bright);
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      padding: 7px 16px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 150ms;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-wallet:hover {
+      background: rgba(57, 255, 20, 0.2);
+      box-shadow: 0 0 15px var(--green-glow);
+    }
+
+    /* Main Container */
+    main.app-viewport {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px;
+      min-height: calc(100vh - 56px);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ─── TAB 1: AI AGENT CONSOLE ─── */
+    .agent-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .agent-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .agent-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 2px;
+      background: rgba(57, 255, 20, 0.1);
+      border: 1px solid rgba(57, 255, 20, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--green-bright);
+      font-size: 15px;
+    }
+    .agent-title-box h2 {
+      font-size: 14px;
+      font-weight: 600;
+      color: hsl(0 0% 88%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .agent-title-box p {
+      font-size: 10px;
+      color: hsl(0 0% 40%);
+      margin-top: 1px;
+    }
+
+    .chain-pills {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .chain-pill-btn {
+      font-size: 9px;
+      padding: 3px 8px;
+      border-radius: 2px;
+      cursor: pointer;
+      border: 1px solid hsl(0 0% 12%);
+      background: transparent;
+      color: hsl(0 0% 35%);
+      font-family: var(--font-mono);
+      letter-spacing: 0.06em;
+      transition: all 150ms;
+    }
+    .chain-pill-btn.active {
+      border-color: rgba(57, 255, 20, 0.5);
+      background: rgba(57, 255, 20, 0.08);
+      color: var(--green-bright);
+    }
+
+    /* Chat Container */
+    .chat-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 420px;
+      margin-bottom: 20px;
+    }
+
+    .chat-bubble-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .chat-bubble-row.user {
+      flex-direction: row-reverse;
+    }
+    .bubble-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 2px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+    .chat-bubble-row.user .bubble-avatar {
+      background: hsl(0 0% 8%);
+      border: 1px solid hsl(0 0% 14%);
+      color: hsl(0 0% 50%);
+    }
+    .chat-bubble-row.assistant .bubble-avatar {
+      background: rgba(57, 255, 20, 0.1);
+      border: 1px solid rgba(57, 255, 20, 0.25);
+      color: var(--green-bright);
+    }
+
+    .bubble-content-box {
+      max-width: 85%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chat-bubble-row.user .bubble-content-box {
+      align-items: flex-end;
+    }
+
+    .bubble-text {
+      background: hsl(0 0% 5%);
+      border: 1px solid hsl(0 0% 10%);
+      border-left: 2px solid var(--green-bright);
+      border-radius: 2px;
+      padding: 12px 16px;
+      font-size: 12px;
+      color: hsl(0 0% 80%);
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+    .chat-bubble-row.user .bubble-text {
+      background: hsl(0 0% 7%);
+      border: 1px solid hsl(0 0% 12%);
+      border-left: none;
+    }
+
+    /* Transaction Plan Card */
+    .tx-plan-card {
+      background: hsl(0 0% 5%);
+      border: 1px solid hsl(0 0% 10%);
+      border-top: 2px solid var(--green-bright);
+      border-radius: 2px;
+      padding: 14px;
+      width: 100%;
+    }
+    .tx-plan-header {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: hsl(0 0% 35%);
+      margin-bottom: 10px;
+    }
+    .tx-plan-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tx-plan-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+    }
+    .tx-plan-row .lbl { color: hsl(0 0% 38%); }
+    .tx-plan-row .val { font-family: var(--font-mono); color: hsl(0 0% 72%); }
+
+    .risk-alert-box {
+      margin-top: 10px;
+      padding: 8px;
+      background: rgba(251, 191, 36, 0.06);
+      border: 1px solid rgba(251, 191, 36, 0.18);
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .risk-alert-item {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+      font-size: 10px;
+      color: var(--gold-accent);
+      line-height: 1.5;
+    }
+
+    .sup-lock-bar {
+      margin-top: 10px;
+      padding: 6px 8px;
+      background: rgba(0, 240, 255, 0.05);
+      border: 1px solid rgba(0, 240, 255, 0.15);
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 9px;
+      color: hsl(0 0% 45%);
+    }
+
+    .tx-actions-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn-create-sign {
+      flex: 1;
+      background: var(--green-bright);
+      color: #000;
+      font-weight: 800;
+      font-size: 11px;
+      font-family: var(--font-sans);
+      padding: 8px 14px;
+      border-radius: 2px;
+      border: none;
+      cursor: pointer;
+      transition: all 150ms;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-create-sign:hover {
+      background: hsl(112 100% 46%);
+      box-shadow: 0 0 15px var(--green-glow);
+    }
+    .btn-sec-plan {
+      background: transparent;
+      border: 1px solid hsl(0 0% 14%);
+      color: hsl(0 0% 70%);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 150ms;
+    }
+    .btn-sec-plan:hover {
+      border-color: hsl(0 0% 30%);
+      color: #fff;
+    }
+
+    /* Example Commands */
+    .examples-bar {
+      margin-bottom: 12px;
+    }
+    .examples-bar p {
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      color: hsl(0 0% 30%);
+      margin-bottom: 8px;
+    }
+    .example-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn-example {
+      font-size: 10px;
+      padding: 5px 11px;
+      border-radius: 2px;
+      cursor: pointer;
+      border: 1px solid hsl(0 0% 12%);
+      background: hsl(0 0% 5%);
+      color: hsl(0 0% 45%);
+      transition: all 150ms;
+      text-align: left;
+    }
+    .btn-example:hover {
+      border-color: rgba(57, 255, 20, 0.3);
+      color: hsl(0 0% 75%);
+    }
+
+    /* Input Box */
+    .input-console-box {
+      background: hsl(0 0% 5%);
+      border: 1px solid hsl(0 0% 12%);
+      border-top: 2px solid var(--green-bright);
+      border-radius: 2px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 12px;
+    }
+    .input-console-box textarea {
+      flex: 1;
+      resize: none;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: hsl(0 0% 80%);
+      line-height: 1.6;
+    }
+    .btn-send-prompt {
+      background: var(--green-bright);
+      color: #000;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      transition: all 150ms;
+    }
+    .btn-send-prompt:hover {
+      background: hsl(112 100% 46%);
+    }
+
+    /* ─── TAB 2: TECHNICAL WHITEPAPER ─── */
+    .paper-container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 36px 0 80px;
+    }
+    .paper-header {
+      margin-bottom: 48px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid hsl(0 0% 8%);
+    }
+    .paper-title {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      color: #fff;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .paper-subtitle {
+      font-size: 15px;
+      color: hsl(0 0% 48%);
+      line-height: 1.8;
+      max-width: 620px;
+    }
+    .paper-meta-grid {
+      display: flex;
+      gap: 24px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+    .paper-meta-item .lbl {
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      color: hsl(0 0% 28%);
+      margin-bottom: 2px;
+    }
+    .paper-meta-item .val {
+      font-size: 12px;
+      color: hsl(0 0% 65%);
+      font-family: var(--font-mono);
+    }
+
+    .toc-box {
+      background: hsl(0 0% 5%);
+      border: 1px solid hsl(0 0% 9%);
+      border-left: 3px solid var(--green-bright);
+      border-radius: 2px;
+      padding: 20px 24px;
+      margin-bottom: 44px;
+    }
+    .toc-title {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: hsl(0 0% 30%);
+      margin-bottom: 14px;
+    }
+    .toc-item {
+      display: flex;
+      gap: 12px;
+      padding: 4px 0;
+      font-size: 12px;
+      color: hsl(0 0% 55%);
+      text-decoration: none;
+    }
+    .toc-item span.num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--green-bright);
+      min-width: 20px;
+    }
+
+    .paper-sec-heading {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: hsl(0 0% 92%);
+      margin-top: 48px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid hsl(0 0% 10%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .paper-sec-heading span.num {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--green-bright);
+    }
+
+    .paper-p {
+      font-size: 13px;
+      line-height: 1.9;
+      color: hsl(0 0% 52%);
+      margin-bottom: 14px;
+    }
+
+    /* Comparison Grid */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 20px 0;
+    }
+    @media(max-width: 640px) { .comparison-grid { grid-template-columns: 1fr; } }
+    .comp-card {
+      background: hsl(0 0% 5%);
+      border: 1px solid hsl(0 0% 10%);
+      border-radius: 2px;
+      padding: 18px;
+    }
+    .comp-card.bad { border-top: 2px solid var(--red-accent); }
+    .comp-card.bad .title { color: var(--red-accent); }
+    .comp-card.good { border-top: 2px solid var(--green-bright); }
+    .comp-card.good .title { color: var(--green-bright); }
+    .comp-card .title { font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+    .comp-card ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .comp-card li { font-size: 11px; color: hsl(0 0% 42%); line-height: 1.5; display: flex; gap: 6px; }
+
+    /* Tables */
+    .paper-table-wrap {
+      overflow-x: auto;
+      margin: 20px 0 28px;
+    }
+    table.paper-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.paper-table th {
+      text-align: left;
+      padding: 8px 14px;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: hsl(0 0% 32%);
+      font-weight: 600;
+      border-bottom: 1px solid hsl(0 0% 10%);
+    }
+    table.paper-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid hsl(0 0% 7%);
+    }
+
+    /* ─── TAB 3: POLICY TEMPLATES ─── */
+    .templates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 24px;
+    }
+    .template-card {
+      background: hsl(0 0% 4%);
+      border: 1px solid hsl(0 0% 10%);
+      border-radius: 4px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .template-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .template-title { font-size: 13px; font-weight: 600; color: hsl(0 0% 88%); }
+    .rules-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+      margin-top: 8px;
+    }
+    .rule-item .lbl { font-size: 9px; color: hsl(0 0% 32%); font-weight: 600; letter-spacing: 0.08em; }
+    .rule-item .val { font-size: 11px; color: hsl(0 0% 72%); font-family: var(--font-mono); }
+
+    .btn-apply-tpl {
+      margin-top: auto;
+      padding: 8px 12px;
+      border-radius: 2px;
+      border: 1px solid rgba(57, 255, 20, 0.3);
+      background: rgba(57, 255, 20, 0.07);
+      color: var(--green-bright);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 150ms;
+    }
+    .btn-apply-tpl:hover {
+      background: rgba(57, 255, 20, 0.15);
+    }
+
+    /* Toast */
+    .toast-popup {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: hsl(0 0% 5%);
+      border: 1px solid var(--green-bright);
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 2px;
+      font-size: 12px;
+      z-index: 999;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 300ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .toast-popup.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Matrix Background Canvas -->
+  <canvas id="matrixCanvas"></canvas>
+  <div class="grid-bg"></div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="#" class="brand-logo">
+        <img src="logo.png" alt="Hermod Logo" onerror="this.src='favicon.png'"/>
+        <span class="brand-title">HERMOD</span>
+      </a>
+
+      <div class="nav-badge-group">
+        <span class="badge-tag badge-rh">Robinhood Chain</span>
+        <span class="badge-tag badge-sup">Supervised AI</span>
+      </div>
+    </div>
+
+    <ul class="nav-tabs">
+      <li><button class="active" onclick="switchTab('agent')">💬 AI Agent</button></li>
+      <li><button onclick="switchTab('whitepaper')">📜 Whitepaper</button></li>
+      <li><button onclick="switchTab('templates')">🛡️ Policy Templates</button></li>
+      <li><button onclick="switchTab('swap')">⚡ Swap & DeFi</button></li>
+    </ul>
+
+    <button class="btn-wallet" id="btnConnect" onclick="connectWallet()">
+      <span>⚡</span> Connect Wallet
+    </button>
+  </header>
+
+  <!-- App Viewport -->
+  <main class="app-viewport">
+
+    <!-- ── TAB 1: AI AGENT CONSOLE ── -->
+    <div id="tab-agent" class="tab-content active">
+      <div class="agent-header">
+        <div class="agent-info">
+          <div class="agent-avatar">🤖</div>
+          <div class="agent-title-box">
+            <h2>Hermod AI Agent <span class="badge-tag badge-sup">SUPERVISED</span></h2>
+            <p>Natural language → verified plan → <strong>your wallet signs</strong></p>
+          </div>
+        </div>
+
+        <div class="chain-pills">
+          <button class="chain-pill-btn active" onclick="selectChain(4663, this)">Robinhood (4663)</button>
+          <button class="chain-pill-btn" onclick="selectChain(1, this)">Ethereum</button>
+          <button class="chain-pill-btn" onclick="selectChain(8453, this)">Base</button>
+          <button class="chain-pill-btn" onclick="selectChain(42161, this)">Arbitrum</button>
+        </div>
+      </div>
+
+      <!-- Chat Stream -->
+      <div class="chat-stream" id="chatStream">
+        <div class="chat-bubble-row assistant">
+          <div class="bubble-avatar">🤖</div>
+          <div class="bubble-content-box">
+            <div class="bubble-text">Hello! I am **Hermod AI Agent** on Robinhood Chain.
+
+I help you analyze wallets, prepare transaction plans, swap tokens, and enforce security policies. Every transaction plan I create requires your explicit wallet signature before execution.
+
+Try typing a command below or click an example command!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Example Commands -->
+      <div class="examples-bar">
+        <p>EXAMPLE COMMANDS</p>
+        <div class="example-btns">
+          <button class="btn-example" onclick="sendPresetPrompt('Transfer 25 USDG to 0x71A...4B9')">⚡ Transfer 25 USDG to 0x71A...4B9</button>
+          <button class="btn-example" onclick="sendPresetPrompt('Swap 100 USDG for ROBIN on Robinhood Chain')">🔄 Swap 100 USDG for ROBIN</button>
+          <button class="btn-example" onclick="sendPresetPrompt('Scan wallet 0x892...F01 for security risks')">🔍 Scan wallet for risks</button>
+          <button class="btn-example" onclick="sendPresetPrompt('Set up recurring send of 10 USDG every Monday')">📅 Recurring 10 USDG send</button>
+        </div>
+      </div>
+
+      <!-- Prompt Input Console -->
+      <div class="input-console-box">
+        <textarea id="promptInput" rows="2" placeholder="Describe a financial action... (Enter to send, Shift+Enter for newline)"></textarea>
+        <button class="btn-send-prompt" onclick="submitPrompt()">➔</button>
+      </div>
+    </div>
+
+    <!-- ── TAB 2: TECHNICAL WHITEPAPER ── -->
+    <div id="tab-whitepaper" class="tab-content">
+      <div class="paper-container">
+        <div class="paper-header">
+          <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+            <span class="badge-tag badge-rh">TECHNICAL WHITEPAPER</span>
+            <span class="badge-tag badge-sup">ROBINHOOD CHAIN</span>
+            <span class="badge-tag" style="background:rgba(251,191,36,0.1);color:var(--gold-accent);border:1px solid rgba(251,191,36,0.3);">SUPERVISED AI</span>
+          </div>
+
+          <h1 class="paper-title">Hermod: Verifiable Financial Agents for Onchain Finance</h1>
+          <p class="paper-subtitle">A production-grade operating console for AI agents that manage real onchain assets — with policy enforcement, risk detection, human-in-the-loop execution, and a full immutable audit trail.</p>
+
+          <div class="paper-meta-grid">
+            <div class="paper-meta-item"><div class="lbl">NETWORK</div><div class="val">Robinhood Chain (mainnet)</div></div>
+            <div class="paper-meta-item"><div class="lbl">VERSION</div><div class="val">1.0.0</div></div>
+            <div class="paper-meta-item"><div class="lbl">STATUS</div><div class="val">Early Access</div></div>
+            <div class="paper-meta-item"><div class="lbl">LICENSE</div><div class="val">Proprietary</div></div>
+          </div>
+        </div>
+
+        <!-- Table of Contents -->
+        <div class="toc-box">
+          <div class="toc-title">TABLE OF CONTENTS</div>
+          <a href="#sec-1" class="toc-item"><span class="num">1.</span> Abstract</a>
+          <a href="#sec-2" class="toc-item"><span class="num">2.</span> Problem Statement</a>
+          <a href="#sec-3" class="toc-item"><span class="num">3.</span> The Hermod Solution</a>
+          <a href="#sec-4" class="toc-item"><span class="num">4.</span> System Architecture</a>
+          <a href="#sec-5" class="toc-item"><span class="num">5.</span> Agent Execution Model</a>
+          <a href="#sec-6" class="toc-item"><span class="num">6.</span> Policy Engine & Risk Detection</a>
+          <a href="#sec-7" class="toc-item"><span class="num">7.</span> Security Model</a>
+          <a href="#sec-8" class="toc-item"><span class="num">8.</span> Supported Protocols & Chains</a>
+          <a href="#sec-9" class="toc-item"><span class="num">9.</span> Roadmap</a>
+          <a href="#sec-10" class="toc-item"><span class="num">10.</span> Conclusion</a>
+        </div>
+
+        <!-- Section 1 -->
+        <div id="sec-1">
+          <h2 class="paper-sec-heading"><span class="num">01</span> Abstract</h2>
+          <p class="paper-p">Hermod is a non-custodial AI agent operating console built on Robinhood Chain — a high-performance EVM-compatible network designed for mainstream finance. It translates natural language financial instructions into structured, verifiable transaction plans, enforces configurable policy rules before any execution, and maintains an immutable audit trail of every agent action.</p>
+          <p class="paper-p">Unlike fully autonomous DeFi agents that operate without human oversight, Hermod operates on a <strong>supervised execution model</strong>: the AI prepares and validates transaction plans, while humans retain the final signing authority. This design makes Hermod suitable for both individual users managing personal assets and institutional operators overseeing agent fleets.</p>
+        </div>
+
+        <!-- Section 2 -->
+        <div id="sec-2">
+          <h2 class="paper-sec-heading"><span class="num">02</span> Problem Statement</h2>
+          <p class="paper-p">Onchain finance has reached a level of complexity that is increasingly difficult to manage manually. Users must monitor token balances across multiple chains, execute multi-step DeFi interactions (lending, swapping, yield harvesting), manage token approvals, and respond to market conditions — often simultaneously.</p>
+          <p class="paper-p">Existing solutions fall into two unsatisfactory categories:</p>
+
+          <div class="comparison-grid">
+            <div class="comp-card bad">
+              <div class="title">Manual Execution</div>
+              <ul>
+                <li><span>✕</span> Slow and error-prone</li>
+                <li><span>✕</span> Requires constant attention</li>
+                <li><span>✕</span> No automation possible</li>
+                <li><span>✕</span> Poor UX for non-technical users</li>
+              </ul>
+            </div>
+            <div class="comp-card bad">
+              <div class="title">Fully Autonomous Bots</div>
+              <ul>
+                <li><span>✕</span> No human oversight</li>
+                <li><span>✕</span> Smart contract risk with no recourse</li>
+                <li><span>✕</span> Opaque decision-making</li>
+                <li><span>✕</span> Regulatory gray areas</li>
+              </ul>
+            </div>
+          </div>
+          <p class="paper-p">Hermod addresses both failure modes by providing the automation of AI with the safety guarantees of human approval — a middle path we call <strong>supervised autonomous finance</strong>.</p>
+        </div>
+
+        <!-- Section 3 -->
+        <div id="sec-3">
+          <h2 class="paper-sec-heading"><span class="num">03</span> The Hermod Solution</h2>
+          <p class="paper-p">Hermod provides a four-layer operating model for AI-driven onchain finance:</p>
+
+          <div class="paper-table-wrap">
+            <table class="paper-table">
+              <thead>
+                <tr>
+                  <th>Layer</th>
+                  <th>Component</th>
+                  <th>Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="color:var(--green-bright);font-family:var(--font-mono);">01. Intent Parsing</td>
+                  <td>Fine-tuned LLM</td>
+                  <td>Processes natural language instructions to extract structured transaction parameters.</td>
+                </tr>
+                <tr>
+                  <td style="color:var(--cyan-accent);font-family:var(--font-mono);">02. Plan Verification</td>
+                  <td>Policy Engine</td>
+                  <td>Validates parsed plan against policy rules & generates risk warnings.</td>
+                </tr>
+                <tr>
+                  <td style="color:var(--gold-accent);font-family:var(--font-mono);">03. Human Approval</td>
+                  <td>Wallet Signer</td>
+                  <td>User reviews structured plan and signs with their wallet (MetaMask / Rabby).</td>
+                </tr>
+                <tr>
+                  <td style="color:#b55fe6;font-family:var(--font-mono);">04. Audit & Tracing</td>
+                  <td>Audit Logger</td>
+                  <td>Writes immutable log of parses, approvals, and on-chain execution outcomes.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 4 -->
+        <div id="sec-4">
+          <h2 class="paper-sec-heading"><span class="num">04</span> System Architecture</h2>
+          <p class="paper-p">All on-chain reads and transaction construction use <strong>viem</strong> — a TypeScript-native Ethereum client. Hermod connects natively to Robinhood Chain (chainId 4663) as well as Ethereum, Base, and Arbitrum RPC endpoints.</p>
+        </div>
+
+        <!-- Section 5 -->
+        <div id="sec-5">
+          <h2 class="paper-sec-heading"><span class="num">05</span> Agent Execution Model</h2>
+          <p class="paper-p">Hermod operates agents in supervised mode. Every action follows a strict lifecycle: PROMPT ➔ PARSE ➔ VALIDATE ➔ REVIEW ➔ SIGN ➔ EXECUTE ➔ AUDIT.</p>
+        </div>
+
+        <!-- Section 6 -->
+        <div id="sec-6">
+          <h2 class="paper-sec-heading"><span class="num">06</span> Policy Engine & Risk Detection</h2>
+          <p class="paper-p">Configurable rules enforce spend limits per transaction, daily spend caps, max slippage, and recipient blocklists.</p>
+        </div>
+
+        <!-- Section 7 -->
+        <div id="sec-7">
+          <h2 class="paper-sec-heading"><span class="num">07</span> Security Model</h2>
+          <p class="paper-p">Hermod is completely non-custodial. Private keys never leave the user's wallet device.</p>
+        </div>
+
+        <!-- Section 8 -->
+        <div id="sec-8">
+          <h2 class="paper-sec-heading"><span class="num">08</span> Supported Protocols & Chains</h2>
+          <p class="paper-p">Supports Robinhood Chain (4663), Ethereum (1), Base (8453), Arbitrum (42161), Optimism (10), Polygon (137) with USDG stablecoin token standard.</p>
+        </div>
+
+        <!-- Section 9 -->
+        <div id="sec-9">
+          <h2 class="paper-sec-heading"><span class="num">09</span> Roadmap</h2>
+          <p class="paper-p">Q3 2025: Robinhood Chain mainnet foundation [LIVE]. Q4 2025: DeFi integrations. Q1 2026: Autonomous triggers. Q2 2026: Onchain policy contracts.</p>
+        </div>
+
+        <!-- Section 10 -->
+        <div id="sec-10">
+          <h2 class="paper-sec-heading"><span class="num">10</span> Conclusion</h2>
+          <p class="paper-p">Hermod brings verifiable AI agent infrastructure to Robinhood Chain, ensuring safe, transparent, and auditable Web3 asset management.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB 3: POLICY TEMPLATES ── -->
+    <div id="tab-templates" class="tab-content">
+      <div style="margin-bottom:24px;">
+        <h2 style="font-size:22px;font-weight:700;margin-bottom:6px;">Policy Templates</h2>
+        <p style="font-size:13px;color:hsl(0 0% 50%);">Select a pre-configured policy template to apply to your Hermod AI agent on Robinhood Chain.</p>
+      </div>
+
+      <div class="templates-grid">
+        <div class="template-card">
+          <div class="template-head">
+            <div class="template-title">Conservative</div>
+            <span class="badge-tag badge-rh">LOW RISK</span>
+          </div>
+          <p style="font-size:11px;color:hsl(0 0% 45%);">Strict spend limits designed for treasury and asset preservation.</p>
+          <div class="rules-mini-grid">
+            <div class="rule-item"><div class="lbl">MAX TX</div><div class="val">$100 USDG</div></div>
+            <div class="rule-item"><div class="lbl">DAILY LIMIT</div><div class="val">$500 USDG</div></div>
+            <div class="rule-item"><div class="lbl">SLIPPAGE</div><div class="val">0.5%</div></div>
+            <div class="rule-item"><div class="lbl">MANUAL APPROVAL</div><div class="val">YES</div></div>
+          </div>
+          <button class="btn-apply-tpl" onclick="applyTemplate('Conservative')">Apply to Agent</button>
+        </div>
+
+        <div class="template-card">
+          <div class="template-head">
+            <div class="template-title">DeFi Active</div>
+            <span class="badge-tag badge-sup">MEDIUM RISK</span>
+          </div>
+          <p style="font-size:11px;color:hsl(0 0% 45%);">Higher limits for active DEX trading, liquidity provision, and token swaps.</p>
+          <div class="rules-mini-grid">
+            <div class="rule-item"><div class="lbl">MAX TX</div><div class="val">$5,000 USDG</div></div>
+            <div class="rule-item"><div class="lbl">DAILY LIMIT</div><div class="val">$20,000 USDG</div></div>
+            <div class="rule-item"><div class="lbl">SLIPPAGE</div><div class="val">1.5%</div></div>
+            <div class="rule-item"><div class="lbl">MANUAL APPROVAL</div><div class="val">YES</div></div>
+          </div>
+          <button class="btn-apply-tpl" onclick="applyTemplate('DeFi Active')">Apply to Agent</button>
+        </div>
+
+        <div class="template-card">
+          <div class="template-head">
+            <div class="template-title">Institutional</div>
+            <span class="badge-tag" style="background:rgba(251,191,36,0.1);color:var(--gold-accent);border:1px solid rgba(251,191,36,0.3);">HIGH LIMIT</span>
+          </div>
+          <p style="font-size:11px;color:hsl(0 0% 45%);">High volume execution with multi-sig wallet integration and custom RPCs.</p>
+          <div class="rules-mini-grid">
+            <div class="rule-item"><div class="lbl">MAX TX</div><div class="val">$50,000 USDG</div></div>
+            <div class="rule-item"><div class="lbl">DAILY LIMIT</div><div class="val">$250,000 USDG</div></div>
+            <div class="rule-item"><div class="lbl">SLIPPAGE</div><div class="val">0.3%</div></div>
+            <div class="rule-item"><div class="lbl">MANUAL APPROVAL</div><div class="val">YES</div></div>
+          </div>
+          <button class="btn-apply-tpl" onclick="applyTemplate('Institutional')">Apply to Agent</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB 4: SWAP & DEFI ── -->
+    <div id="tab-swap" class="tab-content">
+      <div style="max-width:440px;margin:32px auto 0;background:hsl(0 0% 5%);border:1px solid hsl(0 0% 10%);border-top:2px solid var(--green-bright);border-radius:4px;padding:24px;">
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;">
+          <span>⚡ Hermod DEX Swap</span>
+          <span style="font-size:10px;color:var(--green-bright);font-family:var(--font-mono);">Robinhood Chain</span>
+        </h3>
+
+        <div style="background:hsl(0 0% 3%);border:1px solid hsl(0 0% 10%);padding:14px;border-radius:2px;margin-bottom:12px;">
+          <div style="font-size:10px;color:hsl(0 0% 40%);margin-bottom:6px;">YOU PAY</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <input type="number" value="100" id="swapAmountIn" style="background:transparent;border:none;color:#fff;font-size:22px;font-family:var(--font-mono);outline:none;width:160px;"/>
+            <div style="background:hsl(0 0% 8%);border:1px solid hsl(0 0% 14%);padding:6px 12px;border-radius:2px;font-weight:700;font-size:13px;font-family:var(--font-mono);">USDG</div>
+          </div>
+        </div>
+
+        <div style="text-align:center;margin:-6px 0;font-size:16px;color:var(--green-bright);">⬇</div>
+
+        <div style="background:hsl(0 0% 3%);border:1px solid hsl(0 0% 10%);padding:14px;border-radius:2px;margin-bottom:20px;">
+          <div style="font-size:10px;color:hsl(0 0% 40%);margin-bottom:6px;">YOU RECEIVE (ESTIMATED)</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <input type="text" value="4.0816" readonly style="background:transparent;border:none;color:var(--green-bright);font-size:22px;font-family:var(--font-mono);outline:none;width:160px;"/>
+            <div style="background:hsl(0 0% 8%);border:1px solid hsl(0 0% 14%);padding:6px 12px;border-radius:2px;font-weight:700;font-size:13px;font-family:var(--font-mono);">ROBIN</div>
+          </div>
+        </div>
+
+        <button class="btn-create-sign" style="width:100%;padding:14px;font-size:14px;" onclick="executeSwap()">Swap Tokens (Supervised Wallet Sign)</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast-popup" id="toast">Hermod Supervised Action Confirmed! 🚀</div>
+
+  <script>
+    // ── 1. MATRIX CANVAS EFFECT ──
+    (function initMatrix() {
+      const canvas = document.getElementById('matrixCanvas');
+      const ctx = canvas.getContext('2d');
+
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const cols = Math.floor(w / 24);
+      const ypos = Array(cols).fill(0);
+
+      function matrix() {
+        ctx.fillStyle = 'rgba(8, 8, 8, 0.15)';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = '#39ff14';
+        ctx.font = '10px JetBrains Mono';
+
+        ypos.forEach((y, i) => {
+          const text = String.fromCharCode(Math.floor(Math.random() * 128));
+          const x = i * 24;
+          ctx.fillText(text, x, y);
+
+          if (y > 100 + Math.random() * 10000) ypos[i] = 0;
+          else ypos[i] = y + 14;
+        });
+      }
+      setInterval(matrix, 60);
+    })();
+
+    // ── 2. TAB SWITCHING ──
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-tabs button').forEach(el => el.classList.remove('active'));
+
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+
+      const btnMap = { 'agent': 0, 'whitepaper': 1, 'templates': 2, 'swap': 3 };
+      const btns = document.querySelectorAll('.nav-tabs button');
+      if (btns[btnMap[tabId]]) btns[btnMap[tabId]].classList.add('active');
+    }
+
+    // ── 3. CHAIN SELECTION ──
+    let selectedChainId = 4663;
+    function selectChain(chainId, btn) {
+      selectedChainId = chainId;
+      document.querySelectorAll('.chain-pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      showToast(`Selected Chain ID: ${chainId}`);
+    }
+
+    // ── 4. CHAT PROMPT SYSTEM ──
+    function submitPrompt() {
+      const input = document.getElementById('promptInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendUserBubble(text);
+      input.value = '';
+
+      setTimeout(() => {
+        processAIResponse(text);
+      }, 600);
+    }
+
+    function sendPresetPrompt(text) {
+      appendUserBubble(text);
+      setTimeout(() => {
+        processAIResponse(text);
+      }, 500);
+    }
+
+    function appendUserBubble(text) {
+      const stream = document.getElementById('chatStream');
+      const row = document.createElement('div');
+      row.className = 'chat-bubble-row user';
+      row.innerHTML = `
+        <div class="bubble-avatar">👤</div>
+        <div class="bubble-content-box">
+          <div class="bubble-text">${escapeHtml(text)}</div>
+        </div>
+      `;
+      stream.appendChild(row);
+      window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function processAIResponse(userText) {
+      const lower = userText.toLowerCase();
+      let actionType = 'send_token';
+      let tokenIn = 'USDG';
+      let amount = '25.00';
+      let recipient = '0x71A...4B9';
+
+      if (lower.includes('swap')) {
+        actionType = 'swap_token';
+        tokenIn = 'USDG';
+        amount = '100.00';
+      } else if (lower.includes('scan') || lower.includes('risk')) {
+        actionType = 'analyze_risk';
+      } else if (lower.includes('recurring')) {
+        actionType = 'create_recurring';
+        amount = '10.00';
+      }
+
+      const stream = document.getElementById('chatStream');
+      const row = document.createElement('div');
+      row.className = 'chat-bubble-row assistant';
+
+      let planHtml = '';
+      if (actionType === 'send_token') {
+        planHtml = `
+          <div class="bubble-text">I've parsed your request and generated a verified **Transaction Plan** on Robinhood Chain (Chain ID: 4663).</div>
+          <div class="tx-plan-card">
+            <div class="tx-plan-header">TRANSACTION PLAN</div>
+            <div class="tx-plan-grid">
+              <div class="tx-plan-row"><span class="lbl">Action</span><span class="val">SEND TOKEN (USDG)</span></div>
+              <div class="tx-plan-row"><span class="lbl">Chain</span><span class="val">Robinhood Chain (4663)</span></div>
+              <div class="tx-plan-row"><span class="lbl">Amount</span><span class="val">${amount} USDG</span></div>
+              <div class="tx-plan-row"><span class="lbl">Recipient</span><span class="val">${recipient}</span></div>
+              <div class="tx-plan-row"><span class="lbl">Est. Gas</span><span class="val">&lt; 0.0001 ETH ($0.01)</span></div>
+            </div>
+            <div class="risk-alert-box">
+              <div class="risk-alert-item"><span>⚠</span> Policy Check Passed: Below $500 daily spend cap.</div>
+            </div>
+            <div class="sup-lock-bar">
+              <span>🔒</span> Supervised execution — your wallet signature is required. Hermod never signs on your behalf.
+            </div>
+            <div class="tx-actions-row">
+              <button class="btn-create-sign" onclick="signTransactionPlan()">⚡ Create & Sign</button>
+              <button class="btn-sec-plan" onclick="showToast('Viewing Plan Details')">🔍 View Plan</button>
+            </div>
+          </div>
+        `;
+      } else if (actionType === 'swap_token') {
+        planHtml = `
+          <div class="bubble-text">Swap plan ready for execution via 0x DEX Aggregator on Robinhood Chain.</div>
+          <div class="tx-plan-card">
+            <div class="tx-plan-header">DEFI SWAP PLAN</div>
+            <div class="tx-plan-grid">
+              <div class="tx-plan-row"><span class="lbl">Action</span><span class="val">TOKEN SWAP</span></div>
+              <div class="tx-plan-row"><span class="lbl">Pay</span><span class="val">100 USDG</span></div>
+              <div class="tx-plan-row"><span class="lbl">Receive (Est)</span><span class="val">4.0816 ROBIN</span></div>
+              <div class="tx-plan-row"><span class="lbl">Slippage</span><span class="val">0.5%</span></div>
+            </div>
+            <div class="sup-lock-bar">
+              <span>🔒</span> Supervised execution — click below to sign with Robinhood Wallet.
+            </div>
+            <div class="tx-actions-row">
+              <button class="btn-create-sign" onclick="signTransactionPlan()">⚡ Execute Swap</button>
+            </div>
+          </div>
+        `;
+      } else {
+        planHtml = `
+          <div class="bubble-text">Intent parsed: ${userText}. Analysis completed with 0 high-risk signals detected on Robinhood Chain.</div>
+        `;
+      }
+
+      row.innerHTML = `
+        <div class="bubble-avatar">🤖</div>
+        <div class="bubble-content-box">${planHtml}</div>
+      `;
+
+      stream.appendChild(row);
+      window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    // ── 5. WALLET & SIGN SIMULATION ──
+    let isConnected = false;
+    function connectWallet() {
+      const btn = document.getElementById('btnConnect');
+      isConnected = !isConnected;
+      if (isConnected) {
+        btn.innerHTML = '<span>⚡</span> 0x71A...4B9';
+        showToast('Wallet Connected: 0x71A...4B9 (Robinhood Mainnet)');
+      } else {
+        btn.innerHTML = '<span>⚡</span> Connect Wallet';
+        showToast('Wallet Disconnected');
+      }
+    }
+
+    function signTransactionPlan() {
+      showToast('🚀 Transaction Signed & Executed on Robinhood Chain!');
+    }
+
+    function executeSwap() {
+      showToast('⚡ DEX Swap Executed on Robinhood Chain!');
+    }
+
+    function applyTemplate(name) {
+      showToast(`Policy Template "${name}" applied to Hermod AI Agent!`);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerHTML = msg;
+      toast.classList.add('show');
+      setTimeout(() => { toast.classList.remove('show'); }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    document.getElementById('promptInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        submitPrompt();
+      }
+    });
+  </script>
+</body>
+</html>
